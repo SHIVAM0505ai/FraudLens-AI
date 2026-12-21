@@ -1,0 +1,28 @@
+{
+    "project": "FraudLens AI",
+    "experiment": "Pre-transaction fraud detection",
+    "model": "Random Forest",
+    "features": {
+        "step": "Transaction time step.",
+        "type": "Transaction type.",
+        "amount": "Transaction amount.",
+        "oldbalanceOrg": "Sender balance before transaction.",
+        "oldbalanceDest": "Receiver balance before transaction.",
+        "origin_insufficient_balance": "1 if transaction amount exceeds sender's previous balance.",
+        "destination_initial_zero": "1 if receiver's previous balance is zero.",
+        "log_amount": "Natural logarithm of one plus transaction amount."
+    },
+    "target": "isFraud",
+    "excluded_features": [
+        "newbalanceOrig",
+        "newbalanceDest",
+        "origin_balance_error",
+        "destination_balance_error",
+        "origin_balance_emptied",
+        "nameOrig",
+        "nameDest",
+        "isFlaggedFraud"
+    ],
+    "dataset": "Synthetic PaySim",
+    "important_note": "The model score is not a calibrated real-world fraud probability. The threshold was selected using the natural validation distribution."
+}

@@ -1,0 +1,59 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+token.json
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Machine Learning artifacts
+*.joblib
+*.pkl
+*.h5
+*.keras
+*.onnx
+*.pt
+*.pth
+
+# Data files
+ml/data/*
+!ml/data/.gitkeep
+
+# Model outputs
+models/*
+!models/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Frontend
+node_modules/
+dist/
+build/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+htmlcov/

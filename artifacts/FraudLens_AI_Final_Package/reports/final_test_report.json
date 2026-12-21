@@ -1,0 +1,21 @@
+{
+    "model": "Random Forest",
+    "experiment": "Pre-transaction fraud detection",
+    "threshold": 0.9666569162010833,
+    "precision": 0.9785,
+    "recall": 0.7379336349924586,
+    "f1_score": 0.8413585554600171,
+    "accuracy": 0.9975466485823419,
+    "roc_auc": 0.9996194210733009,
+    "pr_auc": 0.9615976663368905,
+    "false_positive_rate": 0.00014421738590895524,
+    "true_positive": 1957,
+    "false_positive": 43,
+    "true_negative": 298118,
+    "false_negative": 695,
+    "test_transactions": 300813,
+    "test_fraud_cases": 2652,
+    "test_fraud_rate": 0.008816108346381307,
+    "threshold_tuned_on_test": false,
+    "dataset": "Synthetic PaySim"
+}

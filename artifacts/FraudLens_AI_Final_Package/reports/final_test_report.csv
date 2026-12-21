@@ -1,0 +1,2 @@
+model,experiment,threshold,precision,recall,f1_score,accuracy,roc_auc,pr_auc,false_positive_rate,true_positive,false_positive,true_negative,false_negative,test_transactions,test_fraud_cases,test_fraud_rate,threshold_tuned_on_test,dataset
+Random Forest,Pre-transaction fraud detection,0.9666569162010833,0.9785,0.7379336349924586,0.8413585554600171,0.9975466485823419,0.9996194210733009,0.9615976663368905,0.00014421738590895524,1957,43,298118,695,300813,2652,0.008816108346381307,False,Synthetic PaySim

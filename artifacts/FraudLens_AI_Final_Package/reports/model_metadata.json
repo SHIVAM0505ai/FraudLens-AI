@@ -1,0 +1,29 @@
+{
+    "project": "FraudLens AI",
+    "experiment": "Pre-transaction fraud detection",
+    "best_model": "Random Forest",
+    "threshold": 0.9666569162010833,
+    "features": [
+        "step",
+        "amount",
+        "oldbalanceOrg",
+        "oldbalanceDest",
+        "origin_insufficient_balance",
+        "destination_initial_zero",
+        "log_amount",
+        "type"
+    ],
+    "excluded_post_transaction_features": [
+        "newbalanceOrig",
+        "newbalanceDest",
+        "origin_balance_error",
+        "destination_balance_error",
+        "origin_balance_emptied"
+    ],
+    "training_end_step": 350,
+    "validation_start_step": 351,
+    "validation_end_step": 500,
+    "test_data_used": false,
+    "threshold_selected_on": "validation",
+    "dataset": "Synthetic PaySim"
+}
