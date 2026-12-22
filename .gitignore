@@ -23,6 +23,7 @@ token.json
 
 # Machine Learning artifacts
 *.joblib
+!artifacts/FraudLens_AI_Final_Package/models/random_forest.joblib
 *.pkl
 *.h5
 *.keras
@@ -57,3 +58,6 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Exclude accidental nested frontend copy
+/frontend/frontend/

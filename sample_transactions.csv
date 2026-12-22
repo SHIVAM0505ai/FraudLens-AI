@@ -1,0 +1,4 @@
+﻿step,transaction_type,amount,old_balance_orig,old_balance_dest
+200,TRANSFER,500000,500000,0
+201,PAYMENT,500,10000,2000
+202,CASH_OUT,100000,150000,5000

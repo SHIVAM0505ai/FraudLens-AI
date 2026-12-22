@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity,
@@ -9,6 +8,7 @@ import {
   Clock3,
   Database,
   LayoutDashboard,
+  PlusCircle,
   RefreshCw,
   Search,
   Shield,
@@ -44,6 +44,7 @@ import {
 } from './services/api'
 
 import TransactionsPanel from './components/TransactionsPanel'
+import PredictionPanel from './components/PredictionPanel'
 import './App.css'
 
 const COLORS = {
@@ -125,77 +126,96 @@ function App() {
   const [apiStatus, setApiStatus] = useState('checking')
 
   const requestInProgress = useRef(false)
+  const refreshPending = useRef(false)
 
   const loadDashboard = useCallback(async () => {
-    if (requestInProgress.current) return
+    // Queue another refresh instead of allowing overlapping API requests.
+    if (requestInProgress.current) {
+      refreshPending.current = true
+      return
+    }
 
     requestInProgress.current = true
     setLoading(true)
 
-    const requests = await Promise.allSettled([
-      getOverviewMetrics(),
-      getMonitoringSummary(),
-      getRiskDistribution(),
-      getTransactionTrends(30),
-      getTransactionTypeMetrics(),
-      getTransactions({ limit: 10, offset: 0 }),
-    ])
+    try {
+      const requests = await Promise.allSettled([
+        getOverviewMetrics(),
+        getMonitoringSummary(),
+        getRiskDistribution(),
+        getTransactionTrends(30),
+        getTransactionTypeMetrics(),
+        getTransactions({ limit: 10, offset: 0 }),
+      ])
 
-    const failed = requests.filter(
-      (result) => result.status === 'rejected'
-    )
-
-    const getData = (index) =>
-      requests[index].status === 'fulfilled'
-        ? requests[index].value.data
-        : null
-
-    const overviewData = getData(0)
-    const monitoringData = getData(1)
-    const riskData = getData(2)
-    const trendData = getData(3)
-    const typeData = getData(4)
-    const transactionData = getData(5)
-
-    if (overviewData) setOverview(overviewData)
-    if (monitoringData) setMonitoring(monitoringData.monitoring)
-    if (riskData) setRisk(riskData.risk_distribution || [])
-    if (trendData) setTrends(trendData.daily_trends || [])
-    if (typeData) setTypes(typeData.transaction_types || [])
-
-    if (transactionData) {
-      const records =
-        transactionData.transactions ||
-        transactionData.records ||
-        transactionData.items ||
-        []
-
-      setTransactions(Array.isArray(records) ? records : [])
-    }
-
-    if (requests[0].status === 'fulfilled') {
-      setApiStatus('online')
-    } else {
-      setApiStatus(
-        failed.length === requests.length ? 'offline' : 'degraded'
+      const failed = requests.filter(
+        (result) => result.status === 'rejected'
       )
-    }
 
-    if (failed.length === requests.length) {
+      const getData = (index) =>
+        requests[index].status === 'fulfilled'
+          ? requests[index].value.data
+          : null
+
+      const overviewData = getData(0)
+      const monitoringData = getData(1)
+      const riskData = getData(2)
+      const trendData = getData(3)
+      const typeData = getData(4)
+      const transactionData = getData(5)
+
+      if (overviewData) setOverview(overviewData)
+      if (monitoringData) setMonitoring(monitoringData.monitoring)
+      if (riskData) setRisk(riskData.risk_distribution || [])
+      if (trendData) setTrends(trendData.daily_trends || [])
+      if (typeData) setTypes(typeData.transaction_types || [])
+
+      if (transactionData) {
+        const records =
+          transactionData.transactions ||
+          transactionData.records ||
+          transactionData.items ||
+          []
+
+        setTransactions(Array.isArray(records) ? records : [])
+      }
+
+      if (requests[0].status === 'fulfilled') {
+        setApiStatus('online')
+      } else {
+        setApiStatus(
+          failed.length === requests.length ? 'offline' : 'degraded'
+        )
+      }
+
+      if (failed.length === requests.length) {
+        setError(
+          'Unable to connect to the FraudLens API. Check that your backend server is running.'
+        )
+      } else if (failed.length > 0) {
+        setError(
+          `${failed.length} dashboard data source(s) could not be loaded. Previously available data is retained.`
+        )
+      } else {
+        setError('')
+      }
+
+      setLastUpdated(new Date())
+    } catch {
+      setApiStatus('offline')
       setError(
-        'Unable to connect to the FraudLens API. Check that your backend server is running.'
+        'An unexpected error occurred while loading dashboard data.'
       )
-    } else if (failed.length > 0) {
-      setError(
-        `${failed.length} dashboard data source(s) could not be loaded. Previously available data is retained.`
-      )
-    } else {
-      setError('')
-    }
+    } finally {
+      setLoading(false)
+      requestInProgress.current = false
 
-    setLastUpdated(new Date())
-    setLoading(false)
-    requestInProgress.current = false
+      // Run one additional refresh if one was requested during the previous run.
+      if (refreshPending.current) {
+        refreshPending.current = false
+        void loadDashboard()
+      }
+    }
   }, [])
 
   useEffect(() => {
@@ -255,6 +275,7 @@ function App() {
     { label: 'Overview', icon: LayoutDashboard },
     { label: 'Transactions', icon: Wallet },
     { label: 'Risk Monitoring', icon: ShieldAlert },
+    { label: 'New Prediction', icon: PlusCircle },
   ]
 
   const statusLabel = {
@@ -431,6 +452,10 @@ function App() {
           <div className="dashboard-container">
             <TransactionsPanel />
           </div>
+        ) : activeNav === 'New Prediction' ? (
+          <div className="dashboard-container">
+            <PredictionPanel onPredictionSaved={loadDashboard} />
+          </div>
         ) : activeNav === 'Risk Monitoring' ? (
           <div className="dashboard-container">
             <section className="welcome-section">
@@ -497,7 +522,7 @@ function App() {
 
               <StatCard
                 title="Flagged"
-                value={number(monitoring?.flagged_transactions)}
+                value={number(monitoring?.flagged_predictions)}
                 subtitle="Require investigation"
                 icon={ShieldAlert}
                 color="red"
@@ -505,7 +530,7 @@ function App() {
 
               <StatCard
                 title="Not flagged"
-                value={number(monitoring?.not_flagged_transactions)}
+                value={number(monitoring?.not_flagged_predictions)}
                 subtitle="Not flagged by model"
                 icon={ShieldCheck}
                 color="green"
