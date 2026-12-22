@@ -19,6 +19,7 @@ import {
   predictBatchTransactions,
 } from '../services/api'
 import './PredictionPanel.css'
+import PredictionExplanation from './PredictionExplanation'
 
 const INITIAL_FORM = {
   step: '',
@@ -599,7 +600,7 @@ function PredictionPanel({ onPredictionSaved }) {
                   </label>
 
                   <label className="prediction-field">
-                    <span>Transaction amount (₹)</span>
+                    <span>Transaction amount (â‚¹)</span>
                     <input
                       type="number"
                       name="amount"
@@ -615,7 +616,7 @@ function PredictionPanel({ onPredictionSaved }) {
                   </label>
 
                   <label className="prediction-field">
-                    <span>Sender's old balance (₹)</span>
+                    <span>Sender's old balance (â‚¹)</span>
                     <input
                       type="number"
                       name="old_balance_orig"
@@ -631,7 +632,7 @@ function PredictionPanel({ onPredictionSaved }) {
                   </label>
 
                   <label className="prediction-field prediction-field-full">
-                    <span>Receiver's old balance (₹)</span>
+                    <span>Receiver's old balance (â‚¹)</span>
                     <input
                       type="number"
                       name="old_balance_dest"
@@ -788,18 +789,20 @@ function PredictionPanel({ onPredictionSaved }) {
                 </div>
               </div>
 
+              <PredictionExplanation explanation={result.explanation} />
+
               <div className="prediction-result-details">
                 <div>
                   <span>Model</span>
-                  <strong>{result.model || '—'}</strong>
+                  <strong>{result.model || 'â€”'}</strong>
                 </div>
                 <div>
                   <span>Experiment</span>
-                  <strong>{result.experiment || '—'}</strong>
+                  <strong>{result.experiment || 'â€”'}</strong>
                 </div>
                 <div>
                   <span>Dataset</span>
-                  <strong>{result.dataset || '—'}</strong>
+                  <strong>{result.dataset || 'â€”'}</strong>
                 </div>
                 <div>
                   <span>Record ID</span>
@@ -896,7 +899,7 @@ function PredictionPanel({ onPredictionSaved }) {
               <div>
                 <strong>{fileName}</strong>
                 <small>
-                  {batchTotalRows} CSV row(s) detected ·{' '}
+                  {batchTotalRows} CSV row(s) detected Â·{' '}
                   {batchTransactions.length} valid row(s)
                 </small>
               </div>
@@ -1088,6 +1091,7 @@ function PredictionPanel({ onPredictionSaved }) {
                       <th>AMOUNT</th>
                       <th>RISK SCORE</th>
                       <th>DECISION</th>
+                      <th>MODEL EXPLANATION</th>
                     </tr>
                   </thead>
                   <tbody>
